@@ -24,7 +24,7 @@ class BuscarClienteView(CajeroRequiredMixin, View):
     def post(self, request):
         form = BuscarClienteForm(request.POST)
         if form.is_valid():
-            codigo = form.cleaned_data["codigo"].strip()
+            codigo = form.cleaned_data["codigo"]
             if Costumer.objects.filter(card_code=codigo, store=staff_store(request), tarjeta__activa=True).exists():
                 return redirect("compras:cliente_detail", codigo=codigo)
             form.add_error("codigo", "No se encontró ningún cliente con ese código.")

@@ -150,6 +150,9 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Logo del programa en Google Wallet (URL https pública, obligatoria para Google).
+GOOGLE_WALLET_LOGO_URL = os.environ.get('GOOGLE_WALLET_LOGO_URL', '')
+
 # Auth
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'core:dashboard'

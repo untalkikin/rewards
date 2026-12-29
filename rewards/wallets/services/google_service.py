@@ -39,6 +39,10 @@ class GoogleWalletProvider(WalletProvider):
             "programName": nombre_negocio,
             "reviewStatus": "UNDER_REVIEW",
         }
+        # Google exige un logo en el programa. Debe ser una URL https que sus
+        # servidores puedan abrir: una IP de la red local no sirve.
+        if settings.GOOGLE_WALLET_LOGO_URL:
+            loyalty_class["programLogo"] = {"sourceUri": {"uri": settings.GOOGLE_WALLET_LOGO_URL}}
 
         label_puntos = "Puntos"
         if promocion and promocion.meta_puntos:

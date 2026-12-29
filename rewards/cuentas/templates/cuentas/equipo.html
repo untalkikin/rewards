@@ -1,0 +1,49 @@
+{% extends "partials/base.html" %}
+{% block title %}Sucursales y cajeros{% endblock title %}
+
+{% block content %}
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fs-16 mb-0">Sucursales</h4>
+                        <a href="{% url 'cuentas:sucursal_crear' %}" class="btn btn-primary"><i class="ri-add-line align-middle me-1"></i> Nueva sucursal</a>
+                    </div>
+                    <div class="card"><div class="card-body"><div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>Nombre</th><th>Dirección</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+                            <tbody>
+                                {% for sucursal in sucursales %}
+                                <tr>
+                                    <td>{{ sucursal.nombre }}</td><td>{{ sucursal.direccion }}</td><td>{{ sucursal.telefono }}</td>
+                                    <td>{% if sucursal.activa %}<span class="badge bg-success">Activa</span>{% else %}<span class="badge bg-secondary">Inactiva</span>{% endif %}</td>
+                                    <td class="text-end"><a href="{% url 'cuentas:sucursal_editar' sucursal.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a></td>
+                                </tr>
+                                {% empty %}<tr><td colspan="5" class="text-muted">Crea una sucursal para poder agregar cajeros.</td></tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div></div></div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+                        <h4 class="fs-16 mb-0">Cajeros</h4>
+                        <a href="{% url 'cuentas:cajero_crear' %}" class="btn btn-primary"><i class="ri-user-add-line align-middle me-1"></i> Nuevo cajero</a>
+                    </div>
+                    <div class="card"><div class="card-body"><div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>Usuario</th><th>Sucursal</th><th>Estado</th><th></th></tr></thead>
+                            <tbody>
+                                {% for cajero in cajeros %}
+                                <tr>
+                                    <td>{{ cajero.user.get_username }}</td>
+                                    <td>{% if cajero.sucursal %}{{ cajero.sucursal.nombre }}{% if not cajero.sucursal.activa %} <span class="badge bg-warning text-dark">Sucursal inactiva: no puede operar</span>{% endif %}{% else %}<span class="badge bg-warning text-dark">Sin sucursal: no puede registrar visitas</span>{% endif %}</td>
+                                    <td>{% if cajero.activo %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}</td>
+                                    <td class="text-end"><a href="{% url 'cuentas:cajero_editar' cajero.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a></td>
+                                </tr>
+                                {% empty %}<tr><td colspan="4" class="text-muted">Todavía no hay cajeros.</td></tr>{% endfor %}
+                            </tbody>
+                        </table>
+                    </div></div></div>
+                </div>
+            </div>
+        </div>
+{% endblock content %}

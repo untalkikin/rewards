@@ -1,5 +1,7 @@
 from django import forms
 
+from billing.services import negocios_operativos
+
 from .models import Costumer
 from stores.models import Store
 
@@ -50,6 +52,13 @@ class RegistrarClienteForm(forms.ModelForm):
             self.fields["store"].queryset = Store.objects.filter(pk=store.pk)
             self.fields["store"].initial = store
             self.fields["store"].disabled = True
+        else:
+            # Autorregistro público: un negocio sin suscripción vigente no
+            # recibe clientes nuevos (los existentes conservan su acceso).
+            self.fields["store"].queryset = negocios_operativos()
+            self.fields["store"].error_messages["invalid_choice"] = (
+                "Este negocio no está recibiendo registros por ahora."
+            )
 
     def clean_pin(self):
         pin = self.cleaned_data["pin"]
@@ -85,7 +94,8 @@ class ClienteLoginForm(forms.Form):
             "placeholder": "Tu número de teléfono",
         }),
     )
-    store = forms.ModelChoiceField(queryset=Store.objects.all(), label="Negocio", widget=forms.Select(attrs={"class": "form-select"}))
+    # Solo negocios que ya tienen clientes: nadie más podría iniciar sesión.
+    store = forms.ModelChoiceField(queryset=Store.objects.filter(clientes__isnull=False).distinct(), label="Negocio", widget=forms.Select(attrs={"class": "form-select"}))
 
     pin = forms.CharField(
         label="PIN",

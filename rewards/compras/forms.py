@@ -1,4 +1,5 @@
 from decimal import Decimal
+from urllib.parse import unquote, urlsplit
 
 from django import forms
 
@@ -6,13 +7,26 @@ from django import forms
 class BuscarClienteForm(forms.Form):
     codigo = forms.CharField(
         label="Código de tarjeta / QR",
-        max_length=64,
+        max_length=500,
         widget=forms.TextInput(attrs={
             "class": "form-control",
             "autofocus": True,
             "placeholder": "Escanea o escribe el código",
         }),
     )
+
+    def clean_codigo(self):
+        """El QR contiene la URL de la tarjeta (/tarjeta/<codigo>/). La cámara
+        ya extrae el código en el navegador; un lector USB o un pegado manual
+        entregan la URL completa."""
+        texto = self.cleaned_data["codigo"].strip()
+        try:
+            partes = [p for p in urlsplit(texto).path.split("/") if p]
+        except ValueError:
+            return texto
+        if "tarjeta" in partes[:-1]:
+            return unquote(partes[partes.index("tarjeta") + 1])
+        return texto
 
 
 class RegistrarCompraForm(forms.Form):
